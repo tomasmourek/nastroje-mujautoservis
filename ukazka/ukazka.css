@@ -1,0 +1,233 @@
+.ukazka-lista {
+  justify-content: space-between;
+}
+
+.sestavy-odkaz {
+  color: var(--text-2);
+  font-size: .875rem;
+  white-space: nowrap;
+}
+
+.uvod-ukazky {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block: clamp(2.5rem, 6vw, 5rem) 2rem;
+}
+
+.uvod-ukazky h1 {
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  letter-spacing: -.04em;
+  line-height: 1.02;
+}
+
+.uvod-ukazky p {
+  max-width: 57ch;
+  margin-top: 1.125rem;
+  color: var(--text-2);
+  font-size: clamp(1rem, 2vw, 1.2rem);
+}
+
+.hlavni-ukazka, .postup figure {
+  margin: 0;
+}
+
+.obrazovka {
+  overflow: hidden;
+  border: 1px solid var(--linka);
+  border-radius: 14px;
+  background: #f0f3f6;
+  box-shadow: var(--stin-lg);
+}
+
+.obrazovka-lista {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  min-height: 3rem;
+  padding: .5rem 1rem;
+  background: #122a3a;
+  color: #fff;
+  font-size: .875rem;
+}
+
+.obrazovka-lista span {
+  color: #d7e4eb;
+}
+
+.snimek-aplikace {
+  position: relative;
+  min-height: clamp(23rem, 43vw, 30rem);
+}
+
+.zakazky, .postup img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.panel-ukazky {
+  position: absolute;
+  right: clamp(.625rem, 2vw, 1.5rem);
+  bottom: .75rem;
+  width: 14rem;
+  max-width: calc(100% - 1.25rem);
+}
+
+.panel-ukazky[open] {
+  width: 18.5rem;
+}
+
+.panel-ukazky summary {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 12px;
+  background: #f0f5f8;
+  box-shadow: 0 7px 21px #122a3a35;
+}
+
+.panel-ukazky summary::-webkit-details-marker {
+  display: none;
+}
+
+.panel-ukazky summary img {
+  display: block;
+  width: 14rem;
+  height: auto;
+  max-width: 100%;
+  border-radius: inherit;
+}
+
+.panel-ukazky .zavrit, .panel-ukazky[open] .otevrit {
+  display: none;
+}
+
+.panel-ukazky[open] .zavrit {
+  display: block;
+}
+
+.panel-ukazky[open] summary {
+  position: absolute;
+  z-index: 1;
+  inset: .25rem .25rem auto;
+  background: transparent;
+  box-shadow: none;
+}
+
+.panel-ukazky[open] summary img {
+  visibility: hidden;
+}
+
+.panel-obsah img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 7px 21px #122a3a35;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel-ukazky[open] .panel-obsah {
+    animation: rozbalit-panel 240ms cubic-bezier(.16, 1, .3, 1) both;
+  }
+}
+
+@keyframes rozbalit-panel {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+figcaption {
+  margin-top: .75rem;
+  color: var(--text-3);
+  font-size: .875rem;
+}
+
+.postup {
+  padding-block: clamp(2rem, 6vw, 4rem);
+}
+
+.postup h2 {
+  max-width: 22ch;
+  font-size: clamp(1.7rem, 3.5vw, 2.8rem);
+  line-height: 1.15;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+
+.postup ol {
+  max-width: 62ch;
+  margin: 1.25rem 0 2rem;
+  padding-left: 1.4rem;
+  color: var(--text-2);
+}
+
+.postup ol li + li {
+  margin-top: .5rem;
+}
+
+.ukazkove-snimek, .obnova {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: clamp(1rem, 4vw, 3rem);
+  align-items: start;
+}
+
+.postup figure {
+  max-width: 45rem;
+}
+
+.postup figure a {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--linka);
+  border-radius: 14px;
+}
+
+.obnova {
+  border-top: 1px solid var(--linka);
+}
+
+.obnova p {
+  max-width: 58ch;
+  margin-top: 1rem;
+  color: var(--text-2);
+}
+
+@media (max-width: 720px) {
+  .uvod-ukazky {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .snimek-aplikace {
+    min-height: 30rem;
+  }
+
+  .snimek-aplikace:not(:has(details[open])) {
+    min-height: 15rem;
+  }
+
+  .zakazky {
+    width: 46rem;
+    max-width: none;
+    margin-left: max(-14rem, calc(100% - 41rem));
+  }
+
+  .panel-ukazky[open] {
+    width: 17rem;
+  }
+
+  .ukazkove-snimek, .obnova {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .postup figure:not(:first-child), .obnova figure {
+    max-width: 24rem;
+  }
+}

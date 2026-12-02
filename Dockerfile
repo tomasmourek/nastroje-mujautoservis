@@ -31,6 +31,7 @@ COPY atomys /usr/share/nginx/html/atomys
 COPY sestavy /usr/share/nginx/html/sestavy
 COPY tutorial/ke-stazeni /usr/share/nginx/html/pruvodce/ke-stazeni
 COPY pruvodce /usr/share/nginx/html/pruvodce
+COPY ukazka /usr/share/nginx/html/ukazka
 # Původní odkazy včetně přímého stažení ZIPů používají stejné soubory.
 RUN ln -s pruvodce /usr/share/nginx/html/tutorial \
     && ln -s pruvodce.css /usr/share/nginx/html/pruvodce/tutorial.css
