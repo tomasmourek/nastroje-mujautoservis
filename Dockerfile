@@ -29,6 +29,7 @@ COPY fonts /usr/share/nginx/html/fonts
 COPY nahledy /usr/share/nginx/html/nahledy
 COPY atomys /usr/share/nginx/html/atomys
 COPY sestavy /usr/share/nginx/html/sestavy
+COPY deploy/pilotni-doplnek /opt/pilotni-doplnek
 COPY tutorial/ke-stazeni /usr/share/nginx/html/pruvodce/ke-stazeni
 COPY pruvodce /usr/share/nginx/html/pruvodce
 COPY ukazka /usr/share/nginx/html/ukazka

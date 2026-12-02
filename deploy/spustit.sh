@@ -10,6 +10,16 @@ fi
 mkdir -p /var/lib/ic-office-katalog
 chown nginx:nginx /var/lib/ic-office-katalog
 chmod 700 /var/lib/ic-office-katalog
+
+# Pilot musí stáhnout balíček pro svůj web, produkce používá balíček ze sestavy.
+if [ "${FAKTURACNI_RADY_PILOT:-}" = 1 ]; then
+  for balicek in /opt/pilotni-doplnek/ucetni-sestavy-ic-office-*.zip; do
+    cil="/usr/share/nginx/html/sestavy/doplnek/${balicek##*/}"
+    test -f "$cil"
+    cp "$balicek" "$cil"
+  done
+fi
+
 nginx -t
 
 /opt/odesilani.sh &

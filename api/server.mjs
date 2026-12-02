@@ -29,6 +29,7 @@ let planovac;
 let ucty;
 let denik;
 let ucetniPlanovac;
+let fakturacniRady;
 let klic;
 let kalendar;
 if (KATALOG_DATA_DIR || KATALOG_SIFROVACI_KLIC) {
@@ -66,13 +67,19 @@ if (posta && planovac && denik) {
     pripravit: pripravitPodkladyNaPozadi, odeslat: posta.odeslat,
   });
 }
-klic?.fill(0);
-
 const ucet = vytvoritUcetApi({
   ucty, origin: KATALOG_ORIGIN,
   odeslat: posta?.odeslat,
   povolitFirmu: (firma) => planovac.povolitFirmu(firma),
 });
+// Pilot přijímá snímky z přihlášeného doplňku.
+if (ucty && process.env.FAKTURACNI_RADY_PILOT === "1") {
+  const { otevritFiremniFakturacniRady } = await import("./firemni-fakturacni-rady.mjs");
+  fakturacniRady = await otevritFiremniFakturacniRady({
+    adresar: KATALOG_DATA_DIR, ucty, potrebaUctu: ucet.potrebaUctu, origin: KATALOG_ORIGIN,
+  });
+}
+klic?.fill(0);
 const katalog = vytvoritKatalogApi({ kody, planovac, firmaRelace: ucet.firma, origin: KATALOG_ORIGIN,
   priOdpojeni: firma => { if (/^email-/.test(firma)) return ucetniPlanovac?.odpojit(firma); },
 });
@@ -86,7 +93,11 @@ const obsluha = vytvoritObsluhu({
 });
 
 const server = createServer((req, res) => {
-  (async () => { if (!(await ucet.obsluha(req, res)) && !(await ucetni(req, res)) && !(await katalog(req, res))) await obsluha(req, res); })().catch(() => {
+  (async () => {
+    if (await ucet.obsluha(req, res) || await fakturacniRady?.obsluha(req, res) ||
+      await ucetni(req, res) || await katalog(req, res)) return;
+    await obsluha(req, res);
+  })().catch(() => {
     if (!res.headersSent) res.writeHead(500);
     res.end();
   });
@@ -107,7 +118,7 @@ server.listen(port, "127.0.0.1", () =>
   ),
 );
 
-const tick = () => {
+const tick = async () => {
   try {
     ucty?.uklid();
     ucty?.firemni?.uklid();
@@ -124,6 +135,7 @@ async function ukoncit() {
   if (konci) return;
   konci = true;
   if (interval) clearInterval(interval);
+  fakturacniRady?.zastavit();
   const zavreno = new Promise(resolve => server.close(resolve));
   server.closeIdleConnections();
   await ucetniPlanovac?.zavrit();
@@ -131,6 +143,7 @@ async function ukoncit() {
   await posta?.zavrit();
   // Probíhající ruční odeslání musí zapsat konečný/nejistý stav před zavřením SQLite.
   await zavreno;
+  await fakturacniRady?.zavrit();
   denik?.zavrit();
   ucty?.zavrit();
 }

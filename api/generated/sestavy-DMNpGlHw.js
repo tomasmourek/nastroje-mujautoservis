@@ -1,6 +1,5 @@
 import { a as e, c as t, g as n, l as r, m as i, n as a, p as o } from "./zaklad-BALOwaPP.js";
-import { i as s } from "./nastaveni-DdJkITgT.js";
-import { a as c, c as l, d as u, f as d, i as f, l as p, n as m, o as h, r as g, s as _, t as v, u as y } from "./vypocty-DWCkItoB.js";
+import { _ as s, b as c, d as l, f as u, g as d, h as f, l as p, m, p as h, u as g, v as _, w as v, y } from "./doklady-BR_FWCld.js";
 // src/lib/format.ts
 var b = new Intl.NumberFormat("cs-CZ", {
 	style: "percent",
@@ -52,33 +51,33 @@ function A(e) {
 	let t = e.replace(/\s/g, "").toUpperCase();
 	return !t || /^CZ\d{8,10}$/.test(t) ? null : /^\d{8,10}$/.test(t) ? `DIČ odběratele ${t} nemá kód státu CZ, proto se nepozná jako plátce a faktura nad 10 000 Kč by nešla do oddílu A.4 kontrolního hlášení.` : E.has(t.slice(0, 2)) && /^[A-Z]{2}[0-9A-Z+*]{2,12}$/.test(t) ? `Odběratel má zahraniční DIČ ${t}. Plnění do jiného státu EU nepatří do oddílů A.4 ani A.5 a sestava ho tam přesto počítá: ověřte s účetní režim DPH (dodání do EU, souhrnné hlášení).` : `DIČ odběratele „${e}“ nemá platný tvar.`;
 }
-function j(t, a, s) {
-	let c = [], l = (e, t, n) => c.push({
+function j(t, a, c) {
+	let l = [], u = (e, t, n) => l.push({
 		oblast: "faktury",
 		doklad: e,
 		zprava: t,
 		zdroj: n
 	});
-	for (let { f: c, polozky: u, nesouhlasi: d } of p(t)) {
-		if (!n(c.duzp, a, s) && !n(c.vystaveni, a, s)) continue;
-		let t = c.zdroj;
-		c.duzpChybi && l(c.cislo, `Faktura ${c.cislo} nemá v exportu DUZP; počítá se s datem vystavení ${e(c.vystaveni)}.`, t), d && l(c.cislo, `Položky faktury ${c.cislo} (${D(i(u, (e) => e.bez))} bez DPH) nesouhlasí s hlavičkou (${D(c.celkemBez)} bez DPH, ${D(c.celkemS)} s DPH).`, t);
-		for (let e of u) {
+	for (let { f: l, polozky: d, nesouhlasi: f } of s(t)) {
+		if (!n(l.duzp, a, c) && !n(l.vystaveni, a, c)) continue;
+		let t = l.zdroj;
+		l.duzpChybi && u(l.cislo, `Faktura ${l.cislo} nemá v exportu DUZP; počítá se s datem vystavení ${e(l.vystaveni)}.`, t), f && u(l.cislo, `Položky faktury ${l.cislo} (${D(i(d, (e) => e.bez))} bez DPH) nesouhlasí s hlavičkou (${D(l.celkemBez)} bez DPH, ${D(l.celkemS)} s DPH).`, t);
+		for (let e of d) {
 			[
 				0,
 				12,
 				21
-			].includes(e.sazba) || l(c.cislo, `Faktura ${c.cislo}, položka „${e.nazev}“: sazba ${e.sazba} % neplatí od 1. 1. 2024. Jde-li o opravu staršího plnění, je v pořádku, jinak opravte sazbu.`, e.zdroj);
+			].includes(e.sazba) || u(l.cislo, `Faktura ${l.cislo}, položka „${e.nazev}“: sazba ${e.sazba} % neplatí od 1. 1. 2024. Jde-li o opravu staršího plnění, je v pořádku, jinak opravte sazbu.`, e.zdroj);
 			let t = o(e.bez * e.sazba / 100);
-			Math.abs(e.dph - t) > .011 && l(c.cislo, `Faktura ${c.cislo}, položka „${e.nazev}“: DPH ${D(e.dph)}, ale ze základu ${D(e.bez)} při ${e.sazba} % vychází ${D(t)}.`, e.zdroj);
+			Math.abs(e.dph - t) > .011 && u(l.cislo, `Faktura ${l.cislo}, položka „${e.nazev}“: DPH ${D(e.dph)}, ale ze základu ${D(e.bez)} při ${e.sazba} % vychází ${D(t)}.`, e.zdroj);
 		}
-		c.castkaS && Math.abs(o(c.celkemS + c.zaokrouhleni) - c.castkaS) > .01 && l(c.cislo, `Faktura ${c.cislo}: částka k úhradě ${D(c.castkaS)} nesouhlasí s celkem ${D(c.celkemS)} a zaokrouhlením ${D(c.zaokrouhleni)}. Porovnejte s vystavenou fakturou, zda je správně DPH i režim (např. přenesení daňové povinnosti).`, t), Math.abs(c.zaokrouhleni) > .5 && l(c.cislo, `Faktura ${c.cislo}: zaokrouhlení ${D(c.zaokrouhleni)} je víc než 50 haléřů.`, t), r(c.forma).startsWith("hotov") && Math.abs(c.castkaS) > 27e4 && l(c.cislo, `Faktura ${c.cislo} za ${D(c.castkaS)} je placená hotově nad zákonný limit ${D(w)} (zákon o omezení plateb v hotovosti).`, t), c.duzp && c.vystaveni && O(c.duzp, c.vystaveni) > T && l(c.cislo, `Faktura ${c.cislo} je vystavená ${O(c.duzp, c.vystaveni)} dní po DUZP; daňový doklad se má vystavit do 15 dnů (§ 28 odst. 8 ZDPH).`, t), c.splatnost && c.vystaveni && c.splatnost < c.vystaveni && l(c.cislo, `Faktura ${c.cislo} má splatnost ${e(c.splatnost)} před datem vystavení.`, t);
-		let f = A(c.dic);
-		f && l(c.cislo, `Faktura ${c.cislo}: ${f}`, t);
+		l.castkaS && Math.abs(o(l.celkemS + l.zaokrouhleni) - l.castkaS) > .01 && u(l.cislo, `Faktura ${l.cislo}: částka k úhradě ${D(l.castkaS)} nesouhlasí s celkem ${D(l.celkemS)} a zaokrouhlením ${D(l.zaokrouhleni)}. Porovnejte s vystavenou fakturou, zda je správně DPH i režim (např. přenesení daňové povinnosti).`, t), Math.abs(l.zaokrouhleni) > .5 && u(l.cislo, `Faktura ${l.cislo}: zaokrouhlení ${D(l.zaokrouhleni)} je víc než 50 haléřů.`, t), r(l.forma).startsWith("hotov") && Math.abs(l.castkaS) > 27e4 && u(l.cislo, `Faktura ${l.cislo} za ${D(l.castkaS)} je placená hotově nad zákonný limit ${D(w)} (zákon o omezení plateb v hotovosti).`, t), l.duzp && l.vystaveni && O(l.duzp, l.vystaveni) > T && u(l.cislo, `Faktura ${l.cislo} je vystavená ${O(l.duzp, l.vystaveni)} dní po DUZP; daňový doklad se má vystavit do 15 dnů (§ 28 odst. 8 ZDPH).`, t), l.splatnost && l.vystaveni && l.splatnost < l.vystaveni && u(l.cislo, `Faktura ${l.cislo} má splatnost ${e(l.splatnost)} před datem vystavení.`, t);
+		let s = A(l.dic);
+		s && u(l.cislo, `Faktura ${l.cislo}: ${s}`, t);
 	}
-	let u = t.faktury.filter((e) => n(e.vystaveni, a, s)).map((e) => e.cislo);
-	for (let e of k(u, "faktur")) l("", e);
-	return c;
+	let d = t.faktury.filter((e) => n(e.vystaveni, a, c)).map((e) => e.cislo);
+	for (let e of k(d, "faktur")) u("", e);
+	return l;
 }
 function M(t, a, s, c) {
 	let l = [], u = (e, t, n) => l.push({
@@ -102,40 +101,40 @@ function M(t, a, s, c) {
 	}
 	for (let e of k(d.map((e) => e.cislo), "pokladních dokladů")) u("", e);
 	if (t.pokladna.length) {
-		let o = h(t, a, s, c).radky.find((e) => e.zustatek < 0);
+		let o = m(t, a, s, c).radky.find((e) => e.zustatek < 0);
 		o && u(o.d.cislo, `Zůstatek pokladny je po dokladu ${o.d.cislo} (${e(o.d.datum)}) záporný: ${D(o.zustatek)}. Pokladna nemůže vydat víc, než má; chybí příjem nebo počáteční stav.`, o.d.zdroj);
 		let l = new Set(t.pokladna.map((e) => e.faktura).filter(Boolean)), d = t.faktury.filter((e) => r(e.forma).startsWith("hotov") && n(e.zaplaceno || e.vystaveni, s, c) && !l.has(e.cislo));
 		d.length && u("", `${d.length} faktur placených hotově (${D(i(d, (e) => e.castkaS))}) nemá příjem v exportu Pokladna: ${d.map((e) => e.cislo).join(", ")}. Zůstatek pokladní knihy je o tyto příjmy nižší než skutečná hotovost.`);
 	}
 	return l;
 }
-function N(t, r, a, c) {
-	let l = [], u = t.pohyby.filter((e) => n(e.datum, a, c) && !s(r, e.sklad || "Bez skladu").vyloucen);
-	for (let t of u) {
+function N(t, r, a, s) {
+	let c = [], l = t.pohyby.filter((e) => n(e.datum, a, s) && !v(r, e.sklad || "Bez skladu").vyloucen);
+	for (let t of l) {
 		let n = `${t.smer === "prijem" ? "Příjemka" : "Výdejka"} ${[t.doklad, t.kod].filter(Boolean).join(", ")} (${e(t.datum)})`;
-		Math.abs(o(t.mnozstvi * t.cenaMjBez) - t.bez) > Math.abs(t.mnozstvi) * .005 + .02 && l.push({
+		Math.abs(o(t.mnozstvi * t.cenaMjBez) - t.bez) > Math.abs(t.mnozstvi) * .005 + .02 && c.push({
 			oblast: "sklad",
 			doklad: t.doklad,
 			zprava: `${n}: ${t.mnozstvi} × ${D(t.cenaMjBez)} nedává celkem ${D(t.bez)}.`,
 			zdroj: t.zdroj
-		}), t.sklad || l.push({
+		}), t.sklad || c.push({
 			oblast: "sklad",
 			doklad: t.doklad,
 			zprava: `${n} nemá uvedený sklad; počítá se do „Bez skladu“.`,
 			zdroj: t.zdroj
 		});
 	}
-	let d = u.filter((e) => e.smer === "vydej" && /dobropis/i.test(e.poznamka + " " + e.druh));
-	return d.length && l.push({
+	let u = l.filter((e) => e.smer === "vydej" && /dobropis/i.test(e.poznamka + " " + e.druh));
+	return u.length && c.push({
 		oblast: "sklad",
 		doklad: "",
-		zprava: `${d.length} výdejů s poznámkou „dobropis“ (${D(i(d, (e) => Math.abs(e.bez)))}) se odečítá ze skladu jako vratka dodavateli. Pokud jde o zboží vrácené zákazníkem, má se naopak přičíst: ověřte v IC Office.`
-	}), l;
+		zprava: `${u.length} výdejů s poznámkou „dobropis“ (${D(i(u, (e) => Math.abs(e.bez)))}) se odečítá ze skladu jako vratka dodavateli. Pokud jde o zboží vrácené zákazníkem, má se naopak přičíst: ověřte v IC Office.`
+	}), c;
 }
 function P(e, t, n, r) {
 	return [
 		...j(e, n, r),
-		...c(e, n, r).upozorneni.map((e) => ({
+		...h(e, n, r).upozorneni.map((e) => ({
 			oblast: "dph",
 			doklad: "",
 			zprava: e
@@ -164,7 +163,7 @@ var R = (t) => `${e(t.od)} – ${e(t.do)}`, z = (e, t, n = 1.1) => ({
 });
 function B(e, t = "Rozpis DPH podle sazeb") {
 	let n = [];
-	for (let t of v) (e[t].zaklad || e[t].dph) && (n.push({
+	for (let t of p) (e[t].zaklad || e[t].dph) && (n.push({
 		nazev: `Základ ${t} %`,
 		hodnota: e[t].zaklad,
 		typ: "kc"
@@ -183,7 +182,7 @@ function B(e, t = "Rozpis DPH podle sazeb") {
 	};
 }
 function V(e, t, n) {
-	let r = u(e, t, n.od, n.do), a = [
+	let r = y(e, t, n.od, n.do), a = [
 		{
 			klic: "datum",
 			nazev: t.datumTrzeb === "duzp" ? "DUZP" : "Datum vystavení",
@@ -269,29 +268,29 @@ function V(e, t, n) {
 			druh: "mezisoucet"
 		});
 	}
-	let d = Object.fromEntries(s.map((e) => [e, i(r, (t) => t[e])]));
+	let u = Object.fromEntries(s.map((e) => [e, i(r, (t) => t[e])]));
 	c.push({
 		h: {
-			...d,
+			...u,
 			odberatel: "Celkem",
 			pocet: r.length
 		},
 		druh: "soucet"
 	});
-	let f = /* @__PURE__ */ new Map();
-	for (let e of r) f.set(e.forma || "?", o((f.get(e.forma || "?") ?? 0) + e.placeno));
-	let p = {
+	let d = /* @__PURE__ */ new Map();
+	for (let e of r) d.set(e.forma || "?", o((d.get(e.forma || "?") ?? 0) + e.placeno));
+	let f = {
 		H: "Hotově (H)",
 		K: "Kartou (K)",
 		F: "Převodem (F)",
 		D: "Dobírkou (D)",
 		Z: "Zálohou (Z)"
-	}, m = i(r, (e) => e.bezSkladoveCeny), h = [];
-	m && h.push(`${m}× materiál bez skladové ceny (kód není v načtených pohybech skladu). Náklady i marže jsou proto nižší, než ve skutečnosti. Načtěte naskladnění a výdeje za delší období.`);
-	let g = r.filter((e) => e.nesouhlasi).map((e) => e.doklad);
-	g.length && h.push(`Položky nesouhlasí s hlavičkou u faktur: ${g.join(", ")}.`), !e.polozky.length && e.faktury.length && h.push("Není načten export položek faktur, materiál a výkony proto nejde oddělit (vše je ve výkonech).");
-	let _ = U(e, n);
-	return h.push(..._.upozorneni), {
+	}, p = i(r, (e) => e.bezSkladoveCeny), m = [];
+	p && m.push(`${p}× materiál bez skladové ceny (kód není v načtených pohybech skladu). Náklady i marže jsou proto nižší, než ve skutečnosti. Načtěte naskladnění a výdeje za delší období.`);
+	let h = r.filter((e) => e.nesouhlasi).map((e) => e.doklad);
+	h.length && m.push(`Položky nesouhlasí s hlavičkou u faktur: ${h.join(", ")}.`), !e.polozky.length && e.faktury.length && m.push("Není načten export položek faktur, materiál a výkony proto nejde oddělit (vše je ve výkonech).");
+	let g = U(e, n);
+	return m.push(...g.upozorneni), {
 		id: "trzby",
 		kod: "sest_trz",
 		nazev: "Tržby, DPH",
@@ -301,7 +300,7 @@ function V(e, t, n) {
 		tabulky: [{
 			sloupce: a,
 			radky: c
-		}, ..._.tabulky],
+		}, ...g.tabulky],
 		souhrny: [
 			{
 				nadpis: "Souhrn",
@@ -313,38 +312,38 @@ function V(e, t, n) {
 					},
 					{
 						nazev: "Materiál – skladové ceny",
-						hodnota: d.materialNaklady,
+						hodnota: u.materialNaklady,
 						typ: "kc"
 					},
 					{
 						nazev: "Materiál – prodejní ceny",
-						hodnota: d.materialPc,
+						hodnota: u.materialPc,
 						typ: "kc"
 					},
 					{
 						nazev: "Marže materiálu",
-						hodnota: o(d.materialPc - d.materialNaklady),
+						hodnota: o(u.materialPc - u.materialNaklady),
 						typ: "kc",
 						zvyraznit: !0
 					},
 					{
 						nazev: "Výkony",
-						hodnota: d.vykony,
+						hodnota: u.vykony,
 						typ: "kc"
 					},
 					{
 						nazev: "DJM",
-						hodnota: d.djm,
+						hodnota: u.djm,
 						typ: "kc"
 					},
 					{
 						nazev: "DPH",
-						hodnota: d.dph,
+						hodnota: u.dph,
 						typ: "kc"
 					},
 					{
 						nazev: "Placeno",
-						hodnota: d.placeno,
+						hodnota: u.placeno,
 						typ: "kc",
 						zvyraznit: !0
 					}
@@ -352,16 +351,16 @@ function V(e, t, n) {
 			},
 			{
 				nadpis: "Podle formy úhrady",
-				polozky: [...f].map(([e, t]) => ({
-					nazev: p[e] ?? e,
+				polozky: [...d].map(([e, t]) => ({
+					nazev: f[e] ?? e,
 					hodnota: t,
 					typ: "kc"
 				}))
 			},
-			B(y(r.map((e) => e.rozpis))),
-			..._.souhrny
+			B(_(r.map((e) => e.rozpis))),
+			...g.souhrny
 		],
-		upozorneni: h,
+		upozorneni: m,
 		chybiData: e.faktury.length || e.pokladna.length ? void 0 : "Načtěte export Vystavené faktury (a ideálně i jejich položky a pokladnu)."
 	};
 }
@@ -372,8 +371,8 @@ function U(n, r) {
 		souhrny: [],
 		upozorneni: r.do >= H ? ["Od 1. 1. 2027 platí zákon č. 180/2026 Sb. o evidenci tržeb (EET 2.0): platby v hotovosti a kartou přijaté v provozovně se evidují online nejpozději při přijetí. Účtenka se už povinně nevydává. Předem je potřeba v daňové informační schránce oznámit provozovny a získat certifikát. Sestavy za období od ledna 2027 ukážou denní součty těchto plateb k porovnání s evidencí."] : []
 	};
-	let a = r.od < "2027-01-01" ? m : r.od, { dny: s, nezaplacene: c } = f(n, a, r.do), l = i(s, (e) => e.hotove), u = i(s, (e) => e.kartou), d = [`Platby v hotovosti a kartou (${t(o(l + u))} Kč${a > r.od ? ` od ${e(a)}` : ""}) mají po dnech odpovídat tržbám zaevidovaným v evidenci tržeb (pokladní systém nebo aplikace Finanční správy). Platby převodem a dobírka vyplacená poštou na účet se neevidují. Úhrady faktur hotově a kartou jsou zahrnuté, protože zákon váže evidenci na platbu, ne na doklad; IC Office v exportu neuvádí, zda byla platba zaevidována.`];
-	return c.length && d.push(`Faktury s formou hotově nebo kartou, které jsou podle exportu nezaplacené, v denních součtech nejsou: ${c.join(", ")}. Platba se eviduje, až když ji přijmete.`), {
+	let a = r.od < "2027-01-01" ? g : r.od, { dny: s, nezaplacene: c } = u(n, a, r.do), l = i(s, (e) => e.hotove), d = i(s, (e) => e.kartou), f = [`Platby v hotovosti a kartou (${t(o(l + d))} Kč${a > r.od ? ` od ${e(a)}` : ""}) mají po dnech odpovídat tržbám zaevidovaným v evidenci tržeb (pokladní systém nebo aplikace Finanční správy). Platby převodem a dobírka vyplacená poštou na účet se neevidují. Úhrady faktur hotově a kartou jsou zahrnuté, protože zákon váže evidenci na platbu, ne na doklad; IC Office v exportu neuvádí, zda byla platba zaevidována.`];
+	return c.length && f.push(`Faktury s formou hotově nebo kartou, které jsou podle exportu nezaplacené, v denních součtech nejsou: ${c.join(", ")}. Platba se eviduje, až když ji přijmete.`), {
 		tabulky: [{
 			nadpis: "Platby v hotovosti a kartou po dnech (evidence tržeb)",
 			sloupce: [
@@ -406,8 +405,8 @@ function U(n, r) {
 				h: {
 					datum: "Celkem",
 					hotove: l,
-					kartou: u,
-					celkem: o(l + u),
+					kartou: d,
+					celkem: o(l + d),
 					pocet: i(s, (e) => e.pocet)
 				},
 				druh: "soucet"
@@ -423,18 +422,18 @@ function U(n, r) {
 				},
 				{
 					nazev: "Kartou",
-					hodnota: u,
+					hodnota: d,
 					typ: "kc"
 				},
 				{
 					nazev: "K porovnání s evidencí",
-					hodnota: o(l + u),
+					hodnota: o(l + d),
 					typ: "kc",
 					zvyraznit: !0
 				}
 			]
 		}],
-		upozorneni: d
+		upozorneni: f
 	};
 }
 var W = {
@@ -452,7 +451,7 @@ var W = {
 	konec: "Konečný zůstatek"
 };
 function G(t, r, a) {
-	let c = g(t, r, a.od, a.do), l = Object.keys(W), u = [
+	let s = l(t, r, a.od, a.do), c = Object.keys(W), u = [
 		{
 			klic: "ucet",
 			nazev: "Účet",
@@ -465,10 +464,10 @@ function G(t, r, a) {
 			typ: "text",
 			sirka: 1.5
 		},
-		...l.map((e) => z(e, W[e], .95))
-	], d = [], f = [...new Set(c.map((e) => e.ucet))], p = (e) => Object.fromEntries(l.map((t) => [t, i(e, (e) => e.hodnoty[t])]));
-	for (let e of f) {
-		let t = c.filter((t) => t.ucet === e);
+		...c.map((e) => z(e, W[e], .95))
+	], d = [], p = [...new Set(s.map((e) => e.ucet))], m = (e) => Object.fromEntries(c.map((t) => [t, i(e, (e) => e.hodnoty[t])]));
+	for (let e of p) {
+		let t = s.filter((t) => t.ucet === e);
 		for (let e of t) d.push({
 			h: {
 				ucet: e.ucet || "???",
@@ -481,27 +480,27 @@ function G(t, r, a) {
 			h: {
 				ucet: "",
 				sklad: e ? `Součet účtu ${e}` : "Součet nepřiřazených",
-				...p(t)
+				...m(t)
 			},
 			druh: "mezisoucet"
 		});
 	}
-	let m = p(c);
+	let h = m(s);
 	d.push({
 		h: {
 			ucet: "",
 			sklad: "Součet celkem",
-			...m
+			...h
 		},
 		druh: "soucet"
 	});
-	let h = [...new Set(t.pohyby.map((e) => e.sklad || "Bez skladu"))].filter((e) => s(r, e).vyloucen), v = [], y = c.filter((e) => !e.ucet).map((e) => e.sklad);
-	y.length && v.push(`Sklady bez přiřazeného účtu: ${y.join(", ")}. Účet nastavíte v Nastavení › Sklady.`);
-	let b = c.length > 0 && c.every((e) => !s(r, e.sklad).pocatecniStav);
-	b && v.push("Počáteční stavy skladů nejsou zadané. Zůstatek je proto rozdíl příjmů a výdajů z načtených exportů, ne skutečná hodnota skladu; záporná částka znamená, že se vydalo zboží z dřívější zásoby. Hodnotu z poslední inventury doplníte v Nastavení › Sklady."), h.length && v.push(`Nezapočtené sklady: ${h.join(", ")}.`);
+	let g = [...new Set(t.pohyby.map((e) => e.sklad || "Bez skladu"))].filter((e) => v(r, e).vyloucen), _ = [], y = s.filter((e) => !e.ucet).map((e) => e.sklad);
+	y.length && _.push(`Sklady bez přiřazeného účtu: ${y.join(", ")}. Účet nastavíte v Nastavení › Sklady.`);
+	let b = s.length > 0 && s.every((e) => !v(r, e.sklad).pocatecniStav);
+	b && _.push("Počáteční stavy skladů nejsou zadané. Zůstatek je proto rozdíl příjmů a výdajů z načtených exportů, ne skutečná hodnota skladu; záporná částka znamená, že se vydalo zboží z dřívější zásoby. Hodnotu z poslední inventury doplníte v Nastavení › Sklady."), g.length && _.push(`Nezapočtené sklady: ${g.join(", ")}.`);
 	let x = L(N(t, r, a.od, a.do));
-	v.push(...x.upozorneni);
-	let S = o(m.prijem + m.prevodNa + m.storno + Math.max(0, m.manka)), C = o(m.vydej + m.prodej + m.prevodZe + m.dobropisy + Math.max(0, -m.manka)), w = _(t, r, a.do), T = w.filter((e) => e.zustatek > 0), E = w.filter((e) => e.zustatek < 0).length, D = i(T, (e) => e.hodnota), O = T.map((e) => ({
+	_.push(...x.upozorneni);
+	let S = o(h.prijem + h.prevodNa + h.storno + Math.max(0, h.manka)), C = o(h.vydej + h.prodej + h.prevodZe + h.dobropisy + Math.max(0, -h.manka)), w = f(t, r, a.do), T = w.filter((e) => e.zustatek > 0), E = w.filter((e) => e.zustatek < 0).length, D = i(T, (e) => e.hodnota), O = T.map((e) => ({
 		h: {
 			sklad: e.sklad,
 			kod: e.kod,
@@ -586,7 +585,7 @@ function G(t, r, a) {
 			}]
 		};
 	}) : [];
-	return k && !t.pohyby.length && v.push("Příjemky a výdejky jsou souhrnné doklady. Pro výpočet hodnoty skladu a zůstalých položek načtěte také exporty Naskladněné zboží a Vydané zboží."), {
+	return k && !t.pohyby.length && _.push("Příjemky a výdejky jsou souhrnné doklady. Pro výpočet hodnoty skladu a zůstalých položek načtěte také exporty Naskladněné zboží a Vydané zboží."), {
 		id: "inventura",
 		kod: "sest_uza",
 		nazev: "Inventura účtů ve skladových cenách",
@@ -647,7 +646,7 @@ function G(t, r, a) {
 		souhrny: [{ polozky: [
 			{
 				nazev: b ? "Počáteční stav (nezadaný)" : "Počáteční stav",
-				hodnota: m.pocatek,
+				hodnota: h.pocatek,
 				typ: "kc"
 			},
 			{
@@ -662,7 +661,7 @@ function G(t, r, a) {
 			},
 			{
 				nazev: b ? "Rozdíl příjmů a výdajů" : "Zůstatek",
-				hodnota: m.konec,
+				hodnota: h.konec,
 				typ: "kc",
 				zvyraznit: !0
 			}
@@ -686,13 +685,13 @@ function G(t, r, a) {
 				}
 			]
 		}],
-		upozorneni: v,
+		upozorneni: _,
 		nalezy: x.nalezy,
 		chybiData: t.pohyby.length || k ? void 0 : "Načtěte exporty Naskladněné zboží a Vydané zboží."
 	};
 }
 function K(e, t) {
-	let n = l(e), r = i(n, (e) => e.prace), a = i(n, (e) => e.celkem), s = [
+	let n = d(e), r = i(n, (e) => e.prace), a = i(n, (e) => e.celkem), s = [
 		{
 			klic: "mechanik",
 			nazev: "Pracovník",
@@ -742,19 +741,19 @@ function K(e, t) {
 			naHodinu: e.cas ? o(e.prace / e.cas) : null
 		},
 		zdroje: e.zdroje
-	})), u = i(n, (e) => e.cas);
+	})), l = i(n, (e) => e.cas);
 	return c.push({
 		h: {
 			mechanik: "Celkem",
 			zakazky: i(n, (e) => e.zakazky),
 			podilPrace: +!!n.length,
-			cas: u,
+			cas: l,
 			prace: r,
 			material: i(n, (e) => e.material),
 			ostatni: i(n, (e) => e.ostatni),
 			celkem: a,
 			podilVykonu: +!!n.length,
-			naHodinu: u ? o(r / u) : null
+			naHodinu: l ? o(r / l) : null
 		},
 		druh: "soucet"
 	}), {
@@ -774,7 +773,7 @@ function K(e, t) {
 	};
 }
 function q(e, t, n) {
-	let r = h(e, t, n.od, n.do), a = [
+	let r = m(e, t, n.od, n.do), a = [
 		{
 			klic: "datum",
 			nazev: "Datum",
@@ -889,9 +888,9 @@ function q(e, t, n) {
 	};
 }
 function J(t, a) {
-	let o = p(t).filter((e) => n(e.f.duzp, a.od, a.do));
+	let o = s(t).filter((e) => n(e.f.duzp, a.od, a.do));
 	o.sort((e, t) => e.f.cislo.localeCompare(t.f.cislo, "cs", { numeric: !0 }));
-	let s = [
+	let l = [
 		{
 			klic: "cislo",
 			nazev: "Číslo",
@@ -946,7 +945,7 @@ function J(t, a) {
 			typ: "text",
 			sirka: .8
 		}
-	], c = j(t, a.od, a.do), l = L(c), u = new Set(c.map((e) => e.doklad)), f = o.map(({ f: t, rozpis: n, bezPolozek: r, nesouhlasi: i }) => ({
+	], u = j(t, a.od, a.do), d = L(u), f = new Set(u.map((e) => e.doklad)), p = o.map(({ f: t, rozpis: n, bezPolozek: r, nesouhlasi: i }) => ({
 		h: {
 			cislo: t.cislo,
 			vystaveni: t.vystaveni,
@@ -954,7 +953,7 @@ function J(t, a) {
 			splatnost: t.splatnost,
 			zakaznik: t.zakaznik,
 			dic: [t.ico, t.dic].filter(Boolean).join(" / "),
-			forma: d(t.forma),
+			forma: c(t.forma),
 			zaklad21: n[21].zaklad,
 			dph21: n[21].dph,
 			zaklad12: n[12].zaklad,
@@ -963,10 +962,10 @@ function J(t, a) {
 			celkem: t.castkaS,
 			stav: t.zaplaceno ? `uhrazeno ${e(t.zaplaceno)}` : t.stav
 		},
-		upozorneni: i ? "položky nesouhlasí s hlavičkou" : r ? "bez položek – sazba odvozena z hlavičky" : u.has(t.cislo) ? "nesrovnalost, viz upozornění u sestavy" : void 0,
+		upozorneni: i ? "položky nesouhlasí s hlavičkou" : r ? "bez položek – sazba odvozena z hlavičky" : f.has(t.cislo) ? "nesrovnalost, viz upozornění u sestavy" : void 0,
 		zdroje: [t.zdroj]
-	})), m = (e) => i(f, (t) => t.druh ? 0 : Number(t.h[e] ?? 0));
-	f.push({
+	})), m = (e) => i(p, (t) => t.druh ? 0 : Number(t.h[e] ?? 0));
+	p.push({
 		h: {
 			zakaznik: `Celkem ${o.length} faktur`,
 			zaklad21: m("zaklad21"),
@@ -987,8 +986,8 @@ function J(t, a) {
 		popis: "Faktury podle data uskutečnění zdanitelného plnění, rozpis DPH z položek faktur.",
 		orientace: "landscape",
 		tabulky: [{
-			sloupce: s,
-			radky: f
+			sloupce: l,
+			radky: p
 		}],
 		souhrny: [{ polozky: [
 			{
@@ -1012,14 +1011,14 @@ function J(t, a) {
 				hodnota: i(h, (e) => e.f.castkaS),
 				typ: "kc"
 			}
-		] }, B(y(o.map((e) => e.rozpis)))],
-		upozorneni: l.upozorneni,
-		nalezy: l.nalezy,
+		] }, B(_(o.map((e) => e.rozpis)))],
+		upozorneni: d.upozorneni,
+		nalezy: d.nalezy,
 		chybiData: t.faktury.length ? void 0 : "Načtěte export Vystavené faktury."
 	};
 }
 function Y(e, t) {
-	let n = c(e, t.od, t.do), r = [
+	let n = h(e, t.od, t.do), r = [
 		{ h: {
 			radek: "1",
 			popis: "Dodání zboží / poskytnutí služeb – základní sazba 21 %",

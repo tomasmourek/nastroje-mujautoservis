@@ -7,9 +7,10 @@ const PUVOD = "https://ic-office.eu";
 const LOGIN = `${PUVOD}/web/login`;
 const PREHLED = `${PUVOD}/overview/`;
 const FIRMA = `${PUVOD}/settings/company`;
+const PODUCTY = `${PUVOD}/settings/accounts`;
 const EXPORTY = ["exportInvoicesExcel", "exportInvoicesItemsExcel", "exportCashboxExcel", "exportGoodsImportExcel", "exportGoodsMinusExcel", "exportMechanicsItemsContracts"];
 const MIB = 1024 * 1024;
-const TEXTY = { IC_LOGIN: "IC Office nepotvrdil přihlášení.", IC_COMPANY: "Nelze ověřit shodu firmy IC Office.", IC_FORMAT: "IC Office nevrátil úplné a ověřitelné účetní podklady.", IC_NETWORK: "Načtení účetních podkladů z IC Office se nezdařilo.", IC_ABORTED: "Načítání účetních podkladů bylo přerušeno.", IC_RESTORE: "Nepodařilo se obnovit původní období v IC Office." };
+const TEXTY = { IC_LOGIN: "IC Office nepotvrdil přihlášení.", IC_COMPANY: "Nelze ověřit shodu firmy IC Office.", IC_ROLE: "IC Office nepotvrdil požadovaná oprávnění účtu.", IC_FORMAT: "IC Office nevrátil úplné a ověřitelné účetní podklady.", IC_NETWORK: "Načtení účetních podkladů z IC Office se nezdařilo.", IC_ABORTED: "Načítání účetních podkladů bylo přerušeno.", IC_RESTORE: "Nepodařilo se obnovit původní období v IC Office." };
 export class ChybaUcetnihoImportu extends Error {
   constructor(code) { super(TEXTY[code] ?? TEXTY.IC_NETWORK); this.name = "ChybaUcetnihoImportu"; this.code = Object.hasOwn(TEXTY, code) ? code : "IC_NETWORK"; }
 }
@@ -38,8 +39,7 @@ const dom = (s) => parseHTML(/<html[\s>]/i.test(s) ? s : `<!doctype html><html><
 const radky = (t) => [...t.querySelectorAll("tr")].filter((tr) => tr.closest("table") === t);
 const bunky = (tr) => [...(tr?.children ?? [])].filter((n) => ["TD", "TH"].includes(n.tagName));
 
-// Profil /settings/company je doložený existujícím doplňkem. IČO selector je NEOVĚŘENÝ ŽIVĚ;
-// při jakékoli odchylce kontraktu se automat zastaví, žádný obecný selector klienta nepoužije.
+// Identitu firmy ověřujeme výhradně v jejím vlastním profilu.
 function firmaZProfilu(doc, ocekavaneIco) {
   if (doc.querySelector('input[type="password"]')) throw chyba("IC_LOGIN");
   const forms = doc.querySelectorAll("form#frm-companyForm");
@@ -64,7 +64,7 @@ function povolenaCesta(url, method) {
   const u = new URL(url);
   if (u.origin !== PUVOD || u.username || u.password || u.hash) return false;
   if ([LOGIN, PREHLED].includes(url)) return ["GET", "POST"].includes(method);
-  if (url === FIRMA) return method === "GET";
+  if ([FIRMA, PODUCTY].includes(url)) return method === "GET";
   if (method !== "GET") return false;
   if (EXPORTY.some((e) => url === `${PREHLED}?do=${e}`) || url === `${PREHLED}?do=toggleLoad&ida=5`) return true;
   const keys = [...u.searchParams.keys()];
@@ -109,12 +109,34 @@ function transport(fetchImpl, signal) {
         cil = cilPrihlaseni(location, cil, true); method = "GET"; body = undefined;
         continue;
       }
+      if (url === PODUCTY && r.status === 403) { zavritTelo(r); return null; }
       if ((!r.ok || (method === "GET" && r.status !== 200)) && !(pdf && r.status === 500)) { zavritTelo(r); throw chyba([401, 403].includes(r.status) || url === LOGIN ? "IC_LOGIN" : "IC_NETWORK"); }
       return r;
     }
   };
 }
-async function relace({ prihlaseni, ocekavaneIco, signal: vnejsiSignal } = {}, { fetchImpl = fetch } = {}, akce) {
+async function overitRoli(request, signal, role, emailPoductu) {
+  const r = await request(PODUCTY);
+  if (!r && role === "export") return;
+  if (r && role === "spravce") {
+    const doc = await dokument(r, signal);
+    const nadpisy = [...doc.querySelectorAll("#content h2, #content h3")].map(text);
+    const sloupce = ["#", "Přihlašovací email", "Jméno", "Práva", "Přístup", "Datum vytvoření", "Operace"];
+    const tabulky = [...doc.querySelectorAll("#content table")].filter(t => {
+      const zahlavi = bunky(radky(t)[0]);
+      return zahlavi.length === sloupce.length && zahlavi.every((b, i) => b.tagName === "TH" && text(b) === sloupce[i]);
+    });
+    if (nadpisy.includes("Firemní podúčty") && nadpisy.includes("Přehled podúčtů") && tabulky.length === 1 && emailPoductu) {
+      const shody = radky(tabulky[0]).map(bunky).filter(b => b.length === sloupce.length
+        && text(b[1]).toLowerCase() === emailPoductu.trim().toLowerCase());
+      if (shody.length === 1 && ["Zaměstnanec", "Zaměstnanec + Fakturace", "Účetní / Finance"].includes(text(shody[0][3]))
+          && text(shody[0][4]) === "Sdílený - uživatel uvidí společně vytvořená data") return;
+    }
+  } else if (r) zavritTelo(r);
+  throw chyba("IC_ROLE");
+}
+
+async function relace({ prihlaseni, ocekavaneIco, nazev, role, emailPoductu, signal: vnejsiSignal } = {}, { fetchImpl = fetch } = {}, akce) {
   const cas = new AbortController(), casovac = setTimeout(() => cas.abort(), 180_000); casovac.unref?.();
   const signal = vnejsiSignal ? AbortSignal.any([vnejsiSignal, cas.signal]) : cas.signal;
   try {
@@ -124,14 +146,31 @@ async function relace({ prihlaseni, ocekavaneIco, signal: vnejsiSignal } = {}, {
     const doc = await dokument(await request(LOGIN), signal);
     const r = await request(LOGIN, { method: "POST", body: polePrihlaseni(doc, prihlaseni) });
     if (r && (await dokument(r, signal)).querySelector('input[type="password"]')) throw chyba("IC_LOGIN");
-    const overit = async () => firmaZProfilu(await dokument(await request(FIRMA), signal), ocekavane);
+    const overit = async () => {
+      const firma = firmaZProfilu(await dokument(await request(FIRMA), signal), ocekavane);
+      if (nazev !== undefined && firma.nazev.normalize("NFC") !== nazev.normalize("NFC")) throw chyba("IC_COMPANY");
+      return firma;
+    };
     const firma = await overit();
+    if (role) await overitRoli(request, signal, role, emailPoductu);
     return await akce({ request, signal, firma, overit });
   } catch (e) {
     throw chyba(e instanceof ChybaUcetnihoImportu && e.code === "IC_RESTORE" ? "IC_RESTORE" : signal.aborted ? "IC_ABORTED" : e instanceof ChybaUcetnihoImportu ? e.code : ["IC_LOGIN", "IC_FORMAT", "IC_ABORTED"].includes(e?.code) ? e.code : "IC_NETWORK");
   } finally { clearTimeout(casovac); }
 }
-export async function overitIcFirmu(options, deps) { return relace(options, deps, async ({ firma }) => firma); }
+export async function overitIcFirmu(options, deps) {
+  return relace(options, deps, async ({ request, signal, firma }) => {
+    if (options?.role === "export") {
+      try {
+        const { from, to } = obdobiZPrehledu(await dokument(await request(PREHLED), signal));
+        await stahnoutXlsx(request, signal, EXPORTY[0], datum(from), datum(to));
+      } catch {
+        throw chyba("IC_ROLE");
+      }
+    }
+    return firma;
+  });
+}
 
 function obdobiZPrehledu(doc) {
   if (doc.querySelector('input[type="password"]')) throw chyba("IC_LOGIN");
@@ -145,6 +184,24 @@ function obdobiZPrehledu(doc) {
   return { from: hodnoty[0], to: hodnoty[1] };
 }
 export async function stahnoutUcetniPodklady(options, deps) {
+  return stahnoutPrehled(options, deps, EXPORTY, true);
+}
+
+export async function stahnoutVystaveneFaktury(options, deps) {
+  const { firma, soubory } = await stahnoutPrehled(options, deps, EXPORTY.slice(0, 1), false);
+  return { firma, soubor: soubory[0] };
+}
+
+async function stahnoutXlsx(request, signal, typ, od, konec) {
+  const r = await request(`${PREHLED}?do=${typ}`);
+  const nazev = /(?:^|;)\s*filename="?([^";]+)/i.exec(r.headers.get("content-disposition") ?? "")?.[1];
+  if (r.status !== 200 || !nazev || nazev.length > 240 || /[\\/:]/.test(nazev) || [...nazev].some((znak) => znak.charCodeAt(0) < 32 || znak.charCodeAt(0) === 127) || !nazev.endsWith(`_${od}_${konec}.xlsx`)) { zavritTelo(r); throw chyba(); }
+  const data = await omezeneTelo(r, 50 * MIB, signal);
+  if (data.length < 4 || !data.subarray(0, 4).equals(Buffer.from([80, 75, 3, 4]))) throw chyba();
+  return { nazev, data };
+}
+
+async function stahnoutPrehled(options, deps, exporty, vcetneSkladu) {
   const od = iso(options?.obdobi?.od), konec = iso(options?.obdobi?.do);
   if (od > konec) throw chyba();
   return relace(options, deps, async ({ request, signal, firma, overit }) => {
@@ -165,15 +222,11 @@ export async function stahnoutUcetniPodklady(options, deps) {
     let neuspech = false, chybaImportu;
     try {
       await nastavit({ from: cz(od), to: cz(konec) }, signal);
-      for (const typ of EXPORTY) {
-        const r = await request(`${PREHLED}?do=${typ}`);
-        const nazev = /(?:^|;)\s*filename="?([^";]+)/i.exec(r.headers.get("content-disposition") ?? "")?.[1];
-        if (r.status !== 200 || !nazev || nazev.length > 240 || /[\\/:]/.test(nazev) || [...nazev].some((znak) => znak.charCodeAt(0) < 32 || znak.charCodeAt(0) === 127) || !nazev.endsWith(`_${od}_${konec}.xlsx`)) { zavritTelo(r); throw chyba(); }
-        const data = await omezeneTelo(r, 50 * MIB, signal);
-        if (data.length < 4 || !data.subarray(0, 4).equals(Buffer.from([80, 75, 3, 4]))) throw chyba();
+      for (const typ of exporty) {
+        const { nazev, data } = await stahnoutXlsx(request, signal, typ, od, konec);
         pridat(nazev, data);
       }
-      await skladovePodklady({ request, signal, od, konec, pridat });
+      if (vcetneSkladu) await skladovePodklady({ request, signal, od, konec, pridat });
     } catch (e) { neuspech = true; chybaImportu = e; }
     // I zrušený/částečně neúspěšný import obnoví filtr vlastní krátkou lhůtou.
     const obnova = new AbortController(), casovac = setTimeout(() => obnova.abort(), 10_000); casovac.unref?.();

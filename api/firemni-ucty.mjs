@@ -23,10 +23,13 @@ export function vytvoritFiremniUloziste({ db, transakce, klic, ted }) {
     );
     CREATE INDEX IF NOT EXISTS firemni_pristupy_email ON firemni_pristupy(email);
   `);
+  if (!db.prepare("PRAGMA table_info(firemni_pristupy)").all().some(pole => pole.name === "fakturacni_rady")) {
+    db.exec("ALTER TABLE firemni_pristupy ADD COLUMN fakturacni_rady INTEGER NOT NULL DEFAULT 0");
+  }
   const sifra = Buffer.from(hkdfSync("sha256", klic, "", "ic-office-firemni-nastaveni-v1", 32));
   const nastaveni = db.prepare("SELECT revize, obsah FROM firemni_nastaveni WHERE firma=?");
   const vlastnik = db.prepare("SELECT email FROM ucty WHERE firma=?");
-  const pristup = db.prepare("SELECT prijato, vyprsi FROM firemni_pristupy WHERE firma=? AND email=?");
+  const pristup = db.prepare("SELECT prijato, vyprsi, fakturacni_rady FROM firemni_pristupy WHERE firma=? AND email=?");
   const kontext = (firma, revize) => Buffer.from(`${firma}:${revize}`);
 
   function cist(firma) {
@@ -43,6 +46,24 @@ export function vytvoritFiremniUloziste({ db, transakce, klic, ted }) {
   return {
     uklid: () => db.prepare("DELETE FROM firemni_pristupy WHERE prijato=0 AND vyprsi<=?").run(ted()),
     zavrit: () => sifra.fill(0),
+    smiFakturacniRady(ucet, firma) {
+      if (firma === ucet.firma) return true;
+      const clenstvi = pristup.get(firma, ucet.email);
+      return clenstvi?.prijato === 1 && clenstvi.fakturacni_rady === 1;
+    },
+    pristupyKRadam(firma) {
+      return db.prepare(`SELECT email FROM firemni_pristupy
+        WHERE firma=? AND prijato=1 AND fakturacni_rady=1 ORDER BY email`).all(firma).map(r => r.email);
+    },
+    nastavitPristupKRade(firma, email, povolit) {
+      return db.prepare(`UPDATE firemni_pristupy SET fakturacni_rady=?
+        WHERE firma=? AND email=? AND prijato=1`).run(Number(povolit), firma, email).changes === 1;
+    },
+    jmenaProRady(firma) {
+      const clenove = db.prepare(`SELECT u.firma, u.email FROM ucty u JOIN firemni_pristupy p ON p.email=u.email
+        WHERE p.firma=? AND p.prijato=1 AND p.fakturacni_rady=1`).all(firma);
+      return new Map([[firma, vlastnik.get(firma)?.email], ...clenove.map(r => [r.firma, r.email])]);
+    },
     seznam(ucet) {
       const hostovani = db.prepare(`SELECT p.firma, p.prijato, u.email FROM firemni_pristupy p
         JOIN ucty u ON u.firma=p.firma WHERE p.email=? AND (p.prijato=1 OR p.vyprsi>?)

@@ -197,5 +197,5 @@ export function vytvoritUcetApi({ ucty, odeslat, origin = "https://nastroje.muja
     } catch { return chyba(503, "Přihlášení není nyní dostupné. Zkuste to později."); }
   };
   // Pozvánka platí pouze pro sdílené nastavení. Plánovače stále vybírají vlastní firmu z relace.
-  return { obsluha: api, firma: req => potrebaUctu(req)?.firma };
+  return { obsluha: api, firma: req => potrebaUctu(req)?.firma, potrebaUctu };
 }
