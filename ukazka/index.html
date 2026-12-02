@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ukázka malého panelu fakturačních řad pro IC Office. Rozbalte ho a prohlédněte si platby, rezervace a doplňování čísel.">
+  <title>Ukázka fakturačních řad v IC Office | Nástroje pro autoservis</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/web.css">
+  <link rel="stylesheet" href="ukazka.css">
+</head>
+<body>
+  <a class="preskocit" href="#obsah">Přeskočit na ukázku</a>
+  <header class="web-lista">
+    <div class="obal ukazka-lista">
+      <a class="logo" href="/">Nástroje pro autoservis</a>
+      <a class="sestavy-odkaz" href="/sestavy/">Účetní sestavy</a>
+    </div>
+  </header>
+  <main class="obal" id="obsah">
+    <section class="uvod-ukazky" aria-labelledby="titulek">
+      <div>
+        <h1 id="titulek">Fakturační řady<br>v IC Office</h1>
+        <p>Malý panel, který si ve Fakturách i v Prodeji otevřete jedním kliknutím. Vidíte, které číslo je volné a které už připravuje kolega.</p>
+      </div>
+      <a class="btn btn-vedlejsi" href="ic-office-panel-fakturacnich-rad-prezentace.pptx" download>Stáhnout prezentaci PowerPoint</a>
+    </section>
+
+    <figure class="hlavni-ukazka">
+      <div class="obrazovka">
+        <div class="obrazovka-lista">
+          <strong>IC Office</strong>
+          <span>Zakázky testovací firmy</span>
+        </div>
+        <div class="snimek-aplikace">
+          <img class="zakazky" src="ic-office-testovaci-zakazky.jpg" width="1322" height="279" fetchpriority="high" alt="Skutečný seznam dvou cvičných zakázek v IC Office">
+          <details class="panel-ukazky">
+            <summary>
+              <span class="sr-only otevrit">Rozbalit panel Fakturační řady</span>
+              <span class="sr-only zavrit">Sbalit panel Fakturační řady</span>
+              <img src="panel-sbaleny.png" width="560" height="109" alt="">
+            </summary>
+            <div class="panel-obsah">
+              <img src="panel-tri-rady.png" width="595" height="830" alt="Rozbalený panel s posledními a dalšími čísly pro hotovost, kartu a převod, včetně rezervace a času obnovy">
+            </div>
+          </details>
+        </div>
+      </div>
+      <figcaption>Snímek testovacích zakázek z reálného IC Office s vloženým panelem pilotního doplňku a ukázkovými čísly. Kliknutím panel rozbalíte nebo sbalíte. Jednotlivé funkce ukazují snímky níže.</figcaption>
+    </figure>
+
+    <section class="postup" aria-labelledby="postup">
+      <h2 id="postup">Od výběru platby k číslu faktury</h2>
+      <ol>
+        <li><strong>Vyberte typ platby.</strong> Hotovost, karta a převod mají vlastní řadu. Oprávněný uživatel může nastavit jejich formát.</li>
+        <li><strong>Rezervujte číslo a doplňte ho.</strong> Na ukázkové faktuře panel doplnil číslo 202620019 a platbu kartou.</li>
+        <li><strong>Kolega vidí obsazené číslo.</strong> Jeho panel nabídne další volné číslo. Ukáže i mezery zjištěné v exportu.</li>
+      </ol>
+      <div class="ukazkove-snimek">
+        <figure>
+          <a href="panel-doplneni-faktury.png"><img src="panel-doplneni-faktury.png" width="1544" height="1145" loading="lazy" decoding="async" alt="Zvětšit snímek ukázkového formuláře s doplněným číslem 202620019 a platbou kartou"></a>
+          <figcaption>Doplnění čísla do ukázkového formuláře.</figcaption>
+        </figure>
+        <figure>
+          <a href="panel-pohled-kolegy.png"><img src="panel-pohled-kolegy.png" width="595" height="830" loading="lazy" decoding="async" alt="Zvětšit snímek sdíleného panelu s připraveným číslem a mezerou v řadě"></a>
+          <figcaption>Kolega v Prodeji vidí připravené číslo 202620019 i další volné číslo 202620020.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="postup obnova" aria-labelledby="obnova">
+      <div>
+        <h2 id="obnova">Když potřebujete obnovit stav</h2>
+        <p>Panel se obnovuje průběžně. Pro ruční obnovu použijte tlačítko se šipkami. Čas poslední aktualizace je v záhlaví. Při starším exportu panel ukazuje poslední známá čísla a pozastaví nové rezervace.</p>
+        <p>Panel můžete přesunout, sbalit, skrýt nebo vypnout. Znovu ho otevřete z nabídky doplňku. Účetní sestavy fungují i s vypnutým číslováním.</p>
+      </div>
+      <figure>
+        <a href="panel-starsi-export.png"><img src="panel-starsi-export.png" width="595" height="805" loading="lazy" decoding="async" alt="Zvětšit snímek upozornění na starší export a pozastavené rezervace"></a>
+        <figcaption>Ukázka staršího exportu.</figcaption>
+      </figure>
+    </section>
+  </main>
+</body>
+</html>
