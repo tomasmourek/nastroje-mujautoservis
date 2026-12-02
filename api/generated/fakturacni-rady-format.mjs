@@ -1,14 +1,19 @@
 import { T as e, r as t } from "./doklady-BR_FWCld.js";
 // src/lib/fakturacni-rady.ts
-function n(n) {
-	let r = Uint8Array.from(Buffer.from(n.data, "base64")).buffer, i = e(n.nazev, r);
-	if (i.info.druh !== "faktury") throw Error("Očekávám export vystavených faktur.");
-	return i.faktury.map(({ cislo: e, forma: n }) => ({
+function n(e) {
+	let t = Uint8Array.from(Buffer.from(e.data, "base64")).buffer;
+	return r(e.nazev, t);
+}
+function r(n, r, i) {
+	let a = e(n, r);
+	if (a.info.druh !== "faktury") throw Error("Očekávám export vystavených faktur.");
+	if (i && (a.info.obdobi?.od !== `${i}-01-01` || a.info.obdobi?.do !== `${i}-12-31` || a.faktury.some(({ vystaveni: e }) => !e.startsWith(`${i}-`)))) throw Error("Export vystavených faktur neodpovídá celému roku.");
+	return a.faktury.map(({ cislo: e, forma: n }) => ({
 		cislo: e,
 		forma: t(n)
 	}));
 }
-function r(e, t) {
+function i(e, t) {
 	return t.map(({ id: t, prefix: n, sirka: r = 3 }) => {
 		let i = /* @__PURE__ */ new Set();
 		for (let { cislo: a, forma: o } of e) {
@@ -24,4 +29,4 @@ function r(e, t) {
 		};
 	});
 }
-export { n as cislaZFaktur, r as roztriditCisla };
+export { n as cislaZFaktur, r as cislaZeSesituFaktur, i as roztriditCisla };

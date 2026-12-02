@@ -72,11 +72,11 @@ const ucet = vytvoritUcetApi({
   odeslat: posta?.odeslat,
   povolitFirmu: (firma) => planovac.povolitFirmu(firma),
 });
-// Pilot používá samostatný podúčet. Zapínat jen v testovacím nasazení.
+// Pilot přijímá snímky z přihlášeného doplňku.
 if (ucty && process.env.FAKTURACNI_RADY_PILOT === "1") {
   const { otevritFiremniFakturacniRady } = await import("./firemni-fakturacni-rady.mjs");
   fakturacniRady = await otevritFiremniFakturacniRady({
-    adresar: KATALOG_DATA_DIR, klic, ucty, potrebaUctu: ucet.potrebaUctu, origin: KATALOG_ORIGIN,
+    adresar: KATALOG_DATA_DIR, ucty, potrebaUctu: ucet.potrebaUctu, origin: KATALOG_ORIGIN,
   });
 }
 klic?.fill(0);
@@ -126,8 +126,6 @@ const tick = async () => {
   return Promise.allSettled([
     planovac?.tick().catch(() => console.error('{"udalost":"chyba-planovace-katalogu"}')),
     ucetniPlanovac?.tick().catch(() => console.error('{"udalost":"chyba-planovace-ucetni"}')),
-    Promise.resolve().then(() => fakturacniRady?.tick())
-      .catch(() => console.error('{"udalost":"chyba-planovace-fakturacnich-rad"}')),
   ]);
 };
 const interval = planovac ? setInterval(tick, 15_000) : null;

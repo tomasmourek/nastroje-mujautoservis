@@ -11,6 +11,7 @@ const limitChyb = 5;
 const klicPozadavku = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/;
 const ocekavaneCislo = /^[A-Z0-9/-]{2,31}$/;
 const typJson = "application/json; charset=utf-8";
+const neoverenyExport = zprava => Object.assign(new Error(zprava), { code: "NEOVERENY_EXPORT" });
 const typHtml = "text/html; charset=utf-8";
 const chybyZdroje = {
   IC_LOGIN: "IC Office nepotvrdil přihlášení.",
@@ -20,6 +21,7 @@ const chybyZdroje = {
   IC_NETWORK: "Spojení s IC Office selhalo.",
   IC_ABORTED: "Načítání exportu bylo přerušeno.",
   IC_RESTORE: "IC Office nepotvrdil obnovení původního filtru exportu.",
+  IC_OBDOBI: "Doplněk nemohl ověřit období exportu z IC Office.",
   NEOVERENY_EXPORT: "Export neprošel kontrolou fakturačních řad.",
 };
 
@@ -94,7 +96,7 @@ function pripravDatabazi(db, firma, rady) {
     CREATE TABLE IF NOT EXISTS stav_rad (rada TEXT PRIMARY KEY, cislo TEXT, nacteno INTEGER NOT NULL, mezery TEXT NOT NULL DEFAULT '[]');
     CREATE TABLE IF NOT EXISTS stav_exportu (
       rok TEXT NOT NULL, revize INTEGER NOT NULL, pokus INTEGER NOT NULL,
-      chyba INTEGER NOT NULL DEFAULT 0, cas_chyby INTEGER, kod_chyby TEXT,
+      chyba INTEGER NOT NULL DEFAULT 0, cas_chyby INTEGER, kod_chyby TEXT, ulozeny_pokus INTEGER NOT NULL DEFAULT 0,
       PRIMARY KEY (rok, revize)
     );
     CREATE TABLE IF NOT EXISTS rezervace (
@@ -108,6 +110,9 @@ function pripravDatabazi(db, firma, rady) {
   const legacyZeZdroje = rady.map(({ id, prefix }) => [id, prefix]);
   const nastaveni = JSON.stringify([firma, legacyZeZdroje]);
   transakce(db, () => {
+    if (!db.prepare("PRAGMA table_info(stav_exportu)").all().some(s => s.name === "ulozeny_pokus")) {
+      db.exec("ALTER TABLE stav_exportu ADD COLUMN ulozeny_pokus INTEGER NOT NULL DEFAULT 0");
+    }
     db.prepare("INSERT OR IGNORE INTO nastaveni (id, hodnota) VALUES (1, ?)").run(nastaveni);
     const [ulozenaFirma, legacy] = JSON.parse(db.prepare("SELECT hodnota FROM nastaveni WHERE id = 1").get().hodnota);
     const identitaFirmy = (jmeno) => /^(\d{8})(?: |$)/.exec(jmeno)?.[1] ?? jmeno;
@@ -180,10 +185,10 @@ export function vytvoritPilot({ soubor, rady = [], ucty, spravce, puvod, firma, 
     INSERT INTO stav_exportu (rok, revize, pokus) VALUES (?, ?, 1)
     ON CONFLICT (rok, revize) DO UPDATE SET pokus = pokus + 1 RETURNING pokus
   `);
-  const uspelExport = db.prepare("UPDATE stav_exportu SET chyba = 0 WHERE rok = ? AND revize = ?");
+  const uspelExport = db.prepare("UPDATE stav_exportu SET chyba = 0, ulozeny_pokus = ? WHERE rok = ? AND revize = ?");
   const selhalExport = db.prepare(`
     UPDATE stav_exportu SET chyba = 1, cas_chyby = ?, kod_chyby = ?
-    WHERE rok = ? AND revize = ? AND pokus = ?
+    WHERE rok = ? AND revize = ? AND pokus = ? AND ulozeny_pokus < pokus
   `);
   const zapisRadu = db.prepare(`
     INSERT INTO stav_rad (rada, cislo, nacteno, mezery) VALUES (?, ?, ?, ?)
@@ -251,24 +256,23 @@ export function vytvoritPilot({ soubor, rady = [], ucty, spravce, puvod, firma, 
     });
   }
 
-  async function overitRok(rok, { revize, rady }, jeAktualniRok, pokus) {
-    const radky = await nacist(rady, rok);
+  function ulozitExport(rok, { revize, rady }, jeAktualniRok, pokus, radky, nacteno) {
     if (radky.length !== rady.length || radky.some(({ id, cisla }, index) => {
       const rada = rady[index];
       return id !== rada.id || cisla.some((cislo, i) => poradi(rada, cislo) === null || (i > 0 && cislo <= cisla[i - 1]));
     })) {
-      throw new Error("Export nepotvrdil všechny řady.");
+      throw neoverenyExport("Export nepotvrdil všechny řady.");
     }
-    const nacteno = ted();
     return transakce(db, () => {
+      const exportRoku = ctiStavExportu.get(rok, revize);
       if ((jeAktualniRok && rok !== aktualniRok()) || ctiSadu.get(rok)?.revize !== revize ||
-          ctiStavExportu.get(rok, revize).pokus !== pokus) return false;
+          exportRoku?.pokus !== pokus || exportRoku.ulozeny_pokus >= pokus) return false;
       for (const [index, { id, cisla }] of radky.entries()) {
         const rada = rady[index];
         const ulozenaRada = klicRady(rok, id);
         const cislo = cisla.at(-1) ?? null;
         const predchozi = ctiRadu.get(ulozenaRada)?.cislo;
-        if (predchozi && (!cislo || cislo < predchozi)) throw new Error("Nový export nepotvrdil dříve evidované číslo.");
+        if (predchozi && (!cislo || cislo < predchozi)) throw neoverenyExport("Nový export nepotvrdil dříve evidované číslo.");
         const { prvni } = krajniRezervace.get(ulozenaRada);
         zapisRadu.run(ulozenaRada, cislo, nacteno, JSON.stringify(mezeryVRade(rada, cisla, prvni)));
         const obsazena = new Set(cisla);
@@ -277,9 +281,43 @@ export function vytvoritPilot({ soubor, rady = [], ucty, spravce, puvod, firma, 
           else if (cislo && rezervovane < cislo) preskocit.run(nacteno, rezervovane);
         }
       }
-      uspelExport.run(rok, revize);
+      uspelExport.run(pokus, rok, revize);
       return true;
     });
+  }
+
+  function zahajitSnimek() {
+    const rok = aktualniRok();
+    const { revize, rady } = sadaProRok(rok);
+    if (!revize) return null;
+    return { rok, revize, rady, poradiPokusu: zahajitExport.get(rok, revize).pokus };
+  }
+
+  function prijmoutSnimek({ rok, revize, poradiPokusu, zahajeno }, faktury) {
+    const sada = sadaProRok(rok);
+    if (rok !== aktualniRok() || sada.revize !== revize) return false;
+    const cislaRad = new Map(sada.rady.map(({ id }) => [id, new Set()]));
+    for (const { cislo: cisloZExportu, forma } of faktury) {
+      const cislo = cisloZExportu.toUpperCase();
+      const rada = sada.rady.find(({ prefix }) => cislo.startsWith(prefix));
+      if (!rada) continue;
+      const cisla = cislaRad.get(rada.id);
+      if (forma !== rada.id || poradi(rada, cislo) === null || cisla.has(cislo)) {
+        throw neoverenyExport("Export obsahuje nejednoznačné číslo v některé fakturační řadě.");
+      }
+      cisla.add(cislo);
+    }
+    const radky = sada.rady.map(({ id }) => ({ id, cisla: [...cislaRad.get(id)].sort() }));
+    const prijato = ulozitExport(rok, sada, true, poradiPokusu, radky, zahajeno);
+    if (prijato) posledniUspesneNacteni = generace(rok, revize);
+    return prijato;
+  }
+
+  function odmitnoutSnimek({ rok, revize, poradiPokusu }, kod) {
+    if (rok !== aktualniRok() || sadaProRok(rok).revize !== revize) return false;
+    const zapsano = selhalExport.run(ted(), kod, rok, revize, poradiPokusu).changes === 1;
+    if (zapsano) posledniUspesneNacteni = undefined;
+    return zapsano;
   }
 
   async function nacistRok(rok, sada, jeAktualniRok) {
@@ -287,7 +325,8 @@ export function vytvoritPilot({ soubor, rady = [], ucty, spravce, puvod, firma, 
     let pokus;
     try {
       ({ pokus } = zahajitExport.get(rok, revize));
-      return await overitRok(rok, sada, jeAktualniRok, pokus);
+      const radky = await nacist(sada.rady, rok);
+      return ulozitExport(rok, sada, jeAktualniRok, pokus, radky, ted());
     } catch (e) {
       const kod = Object.hasOwn(chybyZdroje, e?.code) ? e.code : "NEOVERENY_EXPORT";
       if (jeAktualniRok) posledniUspesneNacteni = undefined;
@@ -550,7 +589,7 @@ export function vytvoritPilot({ soubor, rady = [], ucty, spravce, puvod, firma, 
     }
   });
   return {
-    server, obnovit, stav, nastaveniRad, zmenitRady, obslouzitRezervaci,
+    server, obnovit, stav, nastaveniRad, zmenitRady, zahajitSnimek, prijmoutSnimek, odmitnoutSnimek, obslouzitRezervaci,
     zneplatnitNacteni: () => { posledniUspesneNacteni = undefined; },
     zavrit: () => db.close(),
   };
