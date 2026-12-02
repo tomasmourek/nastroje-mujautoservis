@@ -29,6 +29,13 @@
   font-size: clamp(1rem, 2vw, 1.2rem);
 }
 
+.akce-ukazky {
+  display: grid;
+  justify-items: start;
+  gap: .75rem;
+  flex: 0 0 auto;
+}
+
 .hlavni-ukazka, .postup figure {
   margin: 0;
 }
