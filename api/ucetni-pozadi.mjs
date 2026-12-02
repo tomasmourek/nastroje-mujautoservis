@@ -3,6 +3,7 @@ import { Worker } from "node:worker_threads";
 const TEXTY = {
   IC_LOGIN: "IC Office nepotvrdil přihlášení.",
   IC_COMPANY: "Nelze ověřit shodu firmy IC Office.",
+  IC_ROLE: "IC Office nepotvrdil požadovaná oprávnění účtu.",
   IC_FORMAT: "IC Office nevrátil úplné a ověřitelné účetní podklady.",
   IC_NETWORK: "Načtení účetních podkladů z IC Office se nezdařilo.",
   IC_ABORTED: "Načítání účetních podkladů bylo přerušeno.",
@@ -60,4 +61,19 @@ async function spustit(akce, data, { signal: signalVolani, workerUrl = new URL("
 }
 
 export const overitFirmuNaPozadi = (data, options) => spustit("firma", data, options);
-export const pripravitPodkladyNaPozadi = (data, options) => spustit("podklady", data, options);
+const exportyPodleUctu = new Map();
+async function exportNaPozadi(akce, data, options) {
+  const spustitExport = () => {
+    if (options?.overitPredSpustenim?.() === false) throw new ChybaUcetnihoPozadi("IC_ABORTED");
+    return spustit(akce, data, options);
+  };
+  const ucet = data?.prihlaseni?.email?.trim().toLowerCase();
+  if (!ucet) return spustitExport();
+  const predchozi = exportyPodleUctu.get(ucet);
+  const exportDokladu = Promise.resolve(predchozi).catch(() => {}).then(spustitExport);
+  exportyPodleUctu.set(ucet, exportDokladu);
+  try { return await exportDokladu; }
+  finally { if (exportyPodleUctu.get(ucet) === exportDokladu) exportyPodleUctu.delete(ucet); }
+}
+export const pripravitPodkladyNaPozadi = (data, options) => exportNaPozadi("podklady", data, options);
+export const nacistFakturacniRadyNaPozadi = (data, options) => exportNaPozadi("fakturacni-rady", data, options);

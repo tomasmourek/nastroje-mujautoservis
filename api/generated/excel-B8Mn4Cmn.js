@@ -1,5 +1,5 @@
 import { r as e } from "./rolldown-runtime-DfEuXgQw.js";
-import { n as t } from "./nastaveni-DdJkITgT.js";
+import { S as t } from "./doklady-BR_FWCld.js";
 // src/lib/export/excel.ts
 var n = {
 	kc: "#,##0.00;[Red]-#,##0.00",
