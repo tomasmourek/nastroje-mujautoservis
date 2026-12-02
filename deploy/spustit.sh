@@ -17,6 +17,7 @@ if [ "${FAKTURACNI_RADY_PILOT:-}" = 1 ]; then
     cil="/usr/share/nginx/html/sestavy/doplnek/${balicek##*/}"
     test -f "$cil"
     cp "$balicek" "$cil"
+    chmod 644 "$cil"
   done
 fi
 
