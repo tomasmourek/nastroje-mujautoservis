@@ -1,5 +1,11 @@
 # nastroje-mujautoservis — projektová mapa
 
+## Nasazení IC Office Průvodce 2.62.5 — 2026-12-17
+
+- Nasazen merge `b34fc0c` ([PR #59](https://github.com/tomasmourek/nastroje-mujautoservis/pull/59)) z větve `prvni-verze`. Podle `git ls-remote` byl HEAD větve na GitHubu těsně před spuštěním `b34fc0c`. Coolify (RS 1000, `159.195.83.205`, aplikace `5wvbppnjadlaqcwc07ikri3d`) spustil deployment `z8zautzptezbscl7nf1dzbyd` tlačítkem Deploy v 19:51:05 UTC (20:51:05 Europe/Prague). Podle logu stáhl commit `b34fc0c143c560a308b61abc674ea6b78d14a127` a za 13 s skončil stavem Success. Nastavení aplikace se nezměnilo.
+- Zdroj `ic-office-pruvodce-v2` `0d82889` ([PR #9](https://github.com/tomasmourek/ic-office-pruvodce-v2/pull/9), v době nasazení otevřený): scénář Sklady vede na „Naskladnit z dodacího listu“ a projde import se třemi panely (Inter Cars) i se čtyřmi („Ostatní“). Verze 2.62.5 nahrazuje 2.62.4, která u Inter Cars na importu uvázla. Verze 2.62.4 byla nasazená týž den od 18:57:58 UTC (merge `5b7381a`, [PR #58](https://github.com/tomasmourek/nastroje-mujautoservis/pull/58), deployment `y5bnwfah9o7jteghnqses0dd`). Její ZIPy zůstávají ke stažení na přímých adresách, stránka na ně neodkazuje.
+- Živé ověření přes HTTPS: `/pruvodce/` vrací 200 a ukazuje „Verze 2.62.5“ se šesti ZIPy v2.62.5. Živý `pruvodce/index.html` má stejný SHA256 jako Git objekt v `b34fc0c`. Všech 66 ZIPů z `tutorial/ke-stazeni/` a `pruvodce/ke-stazeni/` se stáhne z `/pruvodce/ke-stazeni/` a SHA256 odpovídá Git objektům. Původní adresa `/tutorial/ke-stazeni/` funguje dál. Ověření nezahrnuje instalaci a chování doplňku v prohlížečích ani potvrzení „Ano“ v IC Office, které zapisuje do skladu.
+
 ## Nasazení IC Office Průvodce 2.62.3 — 2026-12-17
 
 - Nasazen merge `d3efecb` ([PR #56](https://github.com/tomasmourek/nastroje-mujautoservis/pull/56)) z větve `prvni-verze`. Podle `git ls-remote` byl HEAD větve na GitHubu těsně před spuštěním `d3efecb`. Coolify (RS 1000, `159.195.83.205`, aplikace `5wvbppnjadlaqcwc07ikri3d`) spustil deployment `ywzpxewkjnrqsbnnmcdxtwpp` tlačítkem Deploy v 17:56:11 UTC (18:56:11 Europe/Prague). Podle logu stáhl commit `d3efecbc76000f4cd2796ec0bacbf4f8c0d8d170` a za 19 s skončil stavem Success. Nastavení aplikace se nezměnilo.
