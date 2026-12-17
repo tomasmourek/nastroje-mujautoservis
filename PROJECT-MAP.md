@@ -1,5 +1,10 @@
 # nastroje-mujautoservis — projektová mapa
 
+## Nasazení IC Office Průvodce 2.62.3 — 2026-12-17
+
+- Nasazen merge `d3efecb` ([PR #56](https://github.com/tomasmourek/nastroje-mujautoservis/pull/56)) z větve `prvni-verze`. Podle `git ls-remote` byl HEAD větve na GitHubu těsně před spuštěním `d3efecb`. Coolify (RS 1000, `159.195.83.205`, aplikace `5wvbppnjadlaqcwc07ikri3d`) spustil deployment `ywzpxewkjnrqsbnnmcdxtwpp` tlačítkem Deploy v 17:56:11 UTC (18:56:11 Europe/Prague). Podle logu stáhl commit `d3efecbc76000f4cd2796ec0bacbf4f8c0d8d170` a za 19 s skončil stavem Success. Nastavení aplikace se nezměnilo.
+- Živé ověření přes HTTPS: `/pruvodce/` vrací 200 a ukazuje „Verze 2.62.3“ se šesti ZIPy v2.62.3. Živý `pruvodce/index.html` má stejný SHA256 jako Git objekt v `d3efecb`. Všech 54 ZIPů v `pruvodce/ke-stazeni/` vrací 200 a jejich SHA256 odpovídá Git objektům z `tutorial/ke-stazeni/` a `pruvodce/ke-stazeni/`. Původní adresa `/tutorial/ke-stazeni/` funguje dál. Ověření nezahrnuje instalaci a chování doplňků v prohlížečích.
+
 ## Rozpracované zakázky s položkami a nákupními cenami — 2026-11-25
 
 - Zdroj `ic-office-ucetni-sestavy` `7cee75b` ([PR #35](https://github.com/tomasmourek/ic-office-ucetni-sestavy/pull/35)): v sestavě Rozpracované zakázky jsou dvě volby, které si prohlížeč pamatuje, „Vypsat položky zakázek“ a „Materiál v nákupních cenách podle skladových karet“. Doplněk 0.6.9 čte položky z editace zakázky a nákupní cenu z výpočtu marže IC Office (jen GET).
