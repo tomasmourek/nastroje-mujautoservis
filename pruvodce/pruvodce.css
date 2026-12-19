@@ -31,10 +31,17 @@
   font-size: clamp(1rem, 1.55vw, 1.22rem);
   line-height: 1.55;
 }
-.tutorial-uvod .verze { margin-top: 16px; color: var(--znacka-text); font-size: .9rem; font-weight: 600; }
+#vyber, #chrome, #prechod { scroll-margin-top: 5rem; }
+#vyber > .btn { margin-top: 20px; max-width: 100%; text-align: center; }
+#prechod { margin-top: 16px; border-top: 1px solid var(--linka); }
+#prechod a { color: var(--znacka-text); }
+#prechod .postup p { margin: 0; }
+#prechod .postup ol { margin-block: 14px; }
+#prechod .postup li { margin-block: 12px; }
+#prechod .postup { overflow-wrap: anywhere; }
 .instalace { grid-area: instalace; }
 .instalace h2 { margin: 0; font-size: clamp(1.45rem, 2.7vw, 2rem); line-height: 1.2; letter-spacing: -.025em; }
-.instalace > p { margin: 10px 0; color: var(--text-2); line-height: 1.6; }
+.instalace > p, #vyber > p { margin: 10px 0; color: var(--text-2); line-height: 1.6; }
 .prohlizece { margin-top: 22px; border-top: 1px solid var(--linka); }
 .prohlizec { border-bottom: 1px solid var(--linka); }
 .prohlizec summary {
@@ -68,7 +75,7 @@
 @media (max-width: 760px) {
   .tutorial-rozvrh { grid-template-columns: minmax(0,1fr); grid-template-rows: auto; grid-template-areas: "uvod" "ukazka" "instalace"; gap: 32px; }
   .tutorial-uvod h1 { margin: 18px 0 12px; }
-  .tutorial .stahnout-mobil { display: inline-flex; }
+  .tutorial .stahnout-mobil { display: inline-flex; margin-top: 18px; }
 }
 
 .tutorial-soukromi { max-width: 72ch; line-height: 1.65; overflow-wrap: anywhere; }
