@@ -3,12 +3,12 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Stáhněte si IC Office Průvodce 2.62.5 pro svůj prohlížeč. Projděte první zakázku v IC Office nebo si nastavte EET 2.0 od registrace na MOJE daně až po pokladnu.">
+    <meta name="description" content="Nainstalujte si IC Office Průvodce z Internetového obchodu Chrome a získejte automatické aktualizace. Najdete tu i postup přechodu ze ZIPu a další prohlížeče.">
     <title>IC Office Průvodce – stažení a instalace | Nástroje pro autoservisy</title>
     <script src="../atomys/vzhled.js"></script>
     <link rel="stylesheet" href="../web.css?v=20261103">
     <link rel="canonical" href="https://nastroje.mujautoservis.eu/pruvodce/">
-    <link rel="stylesheet" href="pruvodce.css">
+    <link rel="stylesheet" href="pruvodce.css?v=20261219">
     <link rel="icon" href="../favicon.svg" type="image/svg+xml">
     <script src="../web-motiv.js" defer></script>
   </head>
@@ -57,8 +57,7 @@
           <a class="zpet" href="../">← Zpět na nástroje</a>
           <h1><img class="ic-office-logo" src="ic-office-logo.svg" width="548" height="133" alt="IC Office"> <span>Průvodce</span></h1>
           <p>Vyzkoušejte si příjem první zakázky na cvičném příkladu. Při práci v IC Office vás pak doplněk provede 15 scénáři od příjmu zákazníka po fakturaci.</p>
-          <p class="verze">Verze 2.62.5</p>
-          <a class="stahnout-mobil btn" href="#vyber">Vybrat prohlížeč a stáhnout</a>
+          <a class="stahnout-mobil btn" href="#vyber">Přejít k instalaci</a>
           <p class="eet-odkaz"><a href="aktivace-eet.html">Jak aktivovat EET 2.0 v autoservisu</a></p>
         </header>
         <figure class="tutorial-ukazka skutecny-nahled">
@@ -70,22 +69,30 @@
             <img class="nahled-dark" width="792" height="1109" src="nahled-zakazky-tmavy.png" alt="Třetí krok cvičné zakázky s výběrem požadované práce pro vozidlo.">
           </a>
         </figure>
-        <section class="instalace" aria-labelledby="vyber">
-          <h2 id="vyber">Vyberte svůj prohlížeč</h2>
-          <p>Otevřete návod a stáhněte odpovídající balíček.</p>
-          <div class="prohlizece">
-        <details class="prohlizec" name="instalace" id="chrome">
-          <summary><span><strong>Google Chrome</strong><small>Rozbalený doplněk pro počítač</small></span></summary>
-          <div class="postup">
-            <a class="btn" href="ke-stazeni/ic-office-pruvodce-v2.62.5-chrome.zip" download>Stáhnout ZIP pro Google Chrome</a>
-            <ol>
-            <li>Stáhněte ZIP a rozbalte jej do složky, kterou na počítači ponecháte.</li>
-            <li>Do adresního řádku zadejte <code>chrome://extensions</code> a zapněte <strong>Režim pro vývojáře</strong>.</li>
-            <li>Zvolte <strong>Načíst rozbalené</strong> (Load unpacked) a vyberte složku, ve které přímo vidíte soubor <code>manifest.json</code>.</li>
-            </ol>
-            <p>Doplněk zůstane v tomto profilu i po restartu. Při aktualizaci přepište obsah stejné složky, ve správě rozšíření jej znovu načtěte a obnovte kartu IC Office.</p>
+        <section class="instalace" aria-label="Instalace podle prohlížeče">
+          <div id="vyber">
+            <h2 id="chrome">Google Chrome</h2>
+            <p>Na počítači si Průvodce nainstalujete z Internetového obchodu Chrome. Chrome pak bude doplněk aktualizovat automaticky.</p>
+            <details class="prohlizec" id="prechod">
+              <summary><span><strong>Máte Průvodce ze ZIPu?</strong><small>Jak přejít na automatické aktualizace v pěti krocích</small></span></summary>
+              <div class="postup">
+                <p><strong>Původní doplněk zatím neodstraňujte.</strong> Verze z obchodu má jiné ID. Postup v návodech, nastavení a kontakty se automaticky nepřenesou.</p>
+                <ol>
+                  <li>Uložte práci v IC Office. Ukončete případnou prezentaci a dokončete předání údajů pro EET. Poznamenejte si rozpracovaný krok, zákaznické číslo a kontakt pro podporu.</li>
+                  <li>Máte-li vlastní návody, v původním doplňku zvolte <strong>Obsah průvodce → Uložit současný obsah</strong>. Soubor JSON uložte do počítače. Záloha obsahuje jen návody.</li>
+                  <li>V nové kartě zadejte do adresního řádku <code>chrome://extensions</code>. U původního Průvodce vypněte přepínač. Složku s doplňkem ponechte na místě.</li>
+                  <li><a href="https://chromewebstore.google.com/detail/ic-office-pr%C5%AFvodce/llfafjnkifldhgojbbklagmmeognibio" target="_blank" rel="noopener noreferrer">Otevřete Průvodce v obchodě Chrome</a>, zvolte <strong>Přidat do Chromu</strong> a potvrďte přidání rozšíření.</li>
+                  <li>Obnovte přihlášenou kartu IC Office. Ověřte, že vidíte jediný červený otazník a funguje <strong>Ukázka první zakázky</strong>. Znovu vyplňte kontakt a zkontrolujte nastavení. Vlastní návody můžete obnovit přes <strong>Obsah průvodce → Načíst obsah z editoru</strong>.</li>
+                </ol>
+                <p>Starou kopii odeberte až po kontrole údajů a funkčnosti. Pokud se přechod nezdaří, vypněte novou kopii, zapněte původní a znovu načtěte IC Office.</p>
+              </div>
+            </details>
+            <a class="btn" href="https://chromewebstore.google.com/detail/ic-office-pr%C5%AFvodce/llfafjnkifldhgojbbklagmmeognibio" target="_blank" rel="noopener noreferrer">Otevřít v obchodě Chrome</a>
+            <p>V nové kartě zvolte <strong>Přidat do Chromu</strong> a potvrďte přidání rozšíření. Povolte přístup k <strong>ic-office.eu</strong> a po uložení práce obnovte kartu IC Office.</p>
           </div>
-        </details>
+          <h2 class="spusteni">Další prohlížeče</h2>
+          <p>Vyberte prohlížeč pro ruční instalaci verze 2.62.5.</p>
+          <div class="prohlizece">
         <details class="prohlizec" name="instalace" id="edge">
           <summary><span><strong>Microsoft Edge</strong><small>Rozbalený doplněk pro počítač</small></span></summary>
           <div class="postup">
